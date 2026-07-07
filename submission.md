@@ -33,3 +33,27 @@ This project is a Flask app with a clean split between the app factory, ORM mode
 - Models define reusable `to_dict()` methods, so routes and services can serialize data consistently.
 - The code is grouped by feature area instead of by technical layer alone, which makes it easy to trace one user action through route, service, and model.
 - Many relations are modeled with SQLAlchemy association tables, especially friendships, tags, and playlist ordering.
+
+
+## Reproducing Issues
+
+### Issue 2: Friends Listening Now shows people from yesterday
+
+1. Use a user who has friends, such as `nova`.
+2. Create a listening event for one of that user's friends with `POST /songs/<song_id>/listen`.
+3. Set the listen time to yesterday or any time within the last 24 hours but not today.
+4. Request `GET /feed/<user_id>/listening-now` for the main user.
+5. The friend still appears in the feed because the code uses a 24-hour cutoff instead of a calendar-day check.
+
+
+### Issue 3: The same song keeps showing up twice in search
+
+1. Choose a seeded multi-tag song, like After Hours. 
+2. Send `GET /songs/search?q=After` or `GET /songs/search?q=Night`.
+3. The response can include the same song more than once because the query outer-joins song_tags, which multiplies rows for songs that have several tags.
+
+
+### Issue 5: The last song in a playlist never shows up
+1. Pick a seeded playlist such as Late Night Vibes.
+2. Send `GET /playlists/<playlist_id>/songs` for that playlist.
+3. The response is missing the final song in the list because the service returns songs[:-1], which drops the last item.
