@@ -1,3 +1,6 @@
+## AI Usage
+I used AI for tracing the data flow. I prompted Copilot for the function calls that each issue would go through in order to achieve my result. I also used it to explain some of the code in the services folder. s
+
 ## Codebase Map
 
 This project is a Flask app with a clean split between the app factory, ORM models, HTTP routes, and business-logic services. The routes mostly validate request data and delegate to service functions, while the services do the actual database work.
@@ -138,3 +141,7 @@ The function returned songs[:-1], which always drops the last element of the ord
 - Validation:
 	- pytest tests/test_playlists.py passed.
 	- Full test run after fixes for issues 2, 3, and 5 showed only the known remaining streak bug (issue 1).
+
+
+## git log --online screenshot 
+![Git log screenshot](screenshot.png)
