@@ -4,18 +4,15 @@ services/feed_service.py — Mixtape
 Handles the "Friends Listening Now" feed and activity feed logic.
 """
 
-from datetime import datetime, timedelta, timezone
-from sqlalchemy import desc
+from datetime import datetime, timezone
+from sqlalchemy import desc, func
 from app import db
 from models import User, Song, ListeningEvent
 
 
-RECENT_THRESHOLD = timedelta(hours=24)
-
-
 def get_friends_listening_now(user_id: str) -> list[dict]:
     """
-    Return a list of friends who have listened to something recently,
+    Return a list of friends who have listened to something today,
     along with the song they were listening to.
 
     Args:
@@ -29,7 +26,7 @@ def get_friends_listening_now(user_id: str) -> list[dict]:
     if not user:
         raise ValueError(f"User {user_id} not found")
 
-    cutoff = datetime.now(timezone.utc) - RECENT_THRESHOLD
+    today_utc = datetime.now(timezone.utc).date()
     friend_ids = [f.id for f in user.friends]
 
     if not friend_ids:
@@ -39,7 +36,7 @@ def get_friends_listening_now(user_id: str) -> list[dict]:
         db.session.query(ListeningEvent)
         .filter(
             ListeningEvent.user_id.in_(friend_ids),
-            ListeningEvent.listened_at >= cutoff,
+            func.date(ListeningEvent.listened_at) == today_utc,
         )
         .order_by(desc(ListeningEvent.listened_at))
         .all()
